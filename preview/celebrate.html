@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>庆庆 庆祝效果</title>
+<style>
+  html,body{margin:0;height:100%;background:#f6f7f9;font:15px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#333;overflow:hidden}
+  .chat{position:fixed;left:40px;right:40px;top:30px;display:flex;flex-direction:column;gap:12px}
+  .msg{max-width:70%;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid #e3e5e8}
+  .me{align-self:flex-end;background:#e8f1ff;border-color:#cfe0ff}
+  .composer{position:fixed;left:40px;right:40px;bottom:24px;height:56px;border-radius:14px;border:1px solid #d0d3d8;background:#fff;display:flex;align-items:center;padding:0 16px;color:#999}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+</head>
+<body>
+<div class="chat">
+  <div class="msg me">把这个文件夹里的表格都整理成一份汇总</div>
+  <div class="msg">已完成：读取 12 个文件，合并为「汇总.xlsx」，共 1,284 行。</div>
+</div>
+<div class="composer">输入消息…</div>
+<div id="host"></div>
+<script>
+  // 只为出 README 用的图：加载真实的 lib/client.js，触发一次庆祝
+  try { localStorage.removeItem('dsh-celebrate-buddy:prefs') } catch (_) {}
+  const registry = {}
+  window.__ModuleLoader__ = {
+    load ({ factory }) {
+      const exports = factory(() => window.React)
+      exports.apply({
+        effect (fn) { fn() },
+        slots: { inject (_n, thunk) { thunk() }, register (meta, Comp) { registry[meta.name] = Comp } },
+      })
+    },
+  }
+</script>
+<script src="../lib/client.js"></script>
+<script>
+  ReactDOM.createRoot(document.getElementById('host')).render(React.createElement(registry['shell.overlay']))
+  setTimeout(() => window.dispatchEvent(new CustomEvent('dsh-celebrate-buddy:signal', { detail: { type: 'demo' } })), 200)
+</script>
+</body>
+</html>

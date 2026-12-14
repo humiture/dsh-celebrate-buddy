@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>庆庆 表情一览</title>
+<style>
+  html,body{margin:0;background:#fff;font:15px/1.4 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#333;overflow:hidden}
+  .label{position:fixed;width:120px;text-align:center;top:160px}
+  .title{position:fixed;left:24px;top:14px;font-weight:600;font-size:16px}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+</head>
+<body>
+<div class="title">庆庆 · 跟着 Agent 状态变表情（DeepSeek Harness 插件 dsh-celebrate-buddy）</div>
+<div id="host"></div>
+<script>
+  // 只为出 README 用的图：加载真实的 lib/client.js，挂出桌宠后按状态复制排开
+  const registry = {}
+  window.__ModuleLoader__ = {
+    load ({ factory }) {
+      const exports = factory(() => window.React)
+      exports.apply({
+        effect (fn) { fn() },
+        slots: { inject (_n, thunk) { thunk() }, register (meta, Comp) { registry[meta.name] = Comp } },
+      })
+    },
+  }
+</script>
+<script src="../lib/client.js"></script>
+<script>
+  ReactDOM.createRoot(document.getElementById('host')).render(React.createElement(registry['shell.overlay']))
+  const names = { idle: '空闲', running: '运行中', waiting: '等你确认', error: '出错了', celebrate: '任务完成！', sleep: '打瞌睡' }
+  const moods = Object.keys(names)
+  setTimeout(() => {
+    const src = document.querySelector('.cb-root')
+    src.style.visibility = 'hidden'
+    moods.forEach((m, i) => {
+      const c = src.cloneNode(true)
+      c.style.visibility = 'visible'
+      c.style.left = (36 + i * 130) + 'px'
+      c.style.top = '52px'
+      c.dataset.mood = m
+      c.querySelector('.cb-bubble').remove()
+      c.querySelector('.cb-hide').remove()
+      c.querySelectorAll('*').forEach((e) => { e.style.animation = 'none' })
+      c.style.animation = 'none'
+      document.body.appendChild(c)
+      const lab = document.createElement('div')
+      lab.className = 'label'
+      lab.style.left = (24 + i * 130) + 'px'
+      lab.textContent = names[m]
+      document.body.appendChild(lab)
+    })
+  }, 300)
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+{
+  "name": "dsh-celebrate-buddy",
+  "version": "0.1.0",
+  "description": "A desktop pet for DeepSeek Harness that reacts to the agent's state and throws confetti and emoji when a turn finishes.",
+  "keywords": [
+    "deepseek-harness",
+    "deepseek",
+    "dsh",
+    "dsh-plugin",
+    "desktop-pet",
+    "celebration",
+    "confetti",
+    "ui"
+  ],
+  "license": "MIT",
+  "author": "Humiture",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/humiture/dsh-celebrate-buddy.git"
+  },
+  "homepage": "https://github.com/humiture/dsh-celebrate-buddy#readme",
+  "bugs": {
+    "url": "https://github.com/humiture/dsh-celebrate-buddy/issues"
+  },
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "default": "./lib/client.js"
+    },
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/",
+    "locale/*.json",
+    "cordis.patch.yml"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-session"
+      ],
+      "platform": "web"
+    }
+  },
+  "engines": {
+    "node": ">=24.9.0",
+    "dsh": ">=0.2.2-rc.5"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*"
+  }
+}

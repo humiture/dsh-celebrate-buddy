@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>庆庆 预览</title>
+<style>
+  :root{color-scheme:light dark}
+  body{margin:0;font:14px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6f7f9;color:#1f2328;min-height:100vh}
+  @media (prefers-color-scheme:dark){body{background:#17181b;color:#e8e8ea}.panel{background:#222327!important;border-color:#33343a!important}}
+  .wrap{max-width:720px;margin:40px auto;padding:0 16px}
+  h1{font-size:20px;margin:0 0 6px}
+  p{margin:0 0 16px;opacity:.75}
+  .panel{background:#fff;border:1px solid #e3e5e8;border-radius:12px;padding:16px}
+  .row{display:flex;flex-wrap:wrap;gap:8px}
+  button{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid #c9ccd1;background:#fff;cursor:pointer}
+  button:hover{border-color:#888}
+  .now{margin-top:12px;font-size:13px;opacity:.7}
+  .composer{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(680px,calc(100vw - 32px));height:64px;border-radius:14px;border:1px solid #d0d3d8;background:rgba(255,255,255,.8);display:flex;align-items:center;padding:0 16px;color:#999}
+  @media (prefers-color-scheme:dark){.composer{background:rgba(40,40,44,.8);border-color:#3a3b40}}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+</head>
+<body>
+<div class="wrap">
+  <h1>庆庆 · 任务完成庆祝桌宠（预览）</h1>
+  <p>这一页模拟 DeepSeek Harness 的宿主，加载的是真实的 <code>lib/client.js</code>。点下面的按钮切换 Agent 状态；也可以直接单击、双击、拖动右下角的庆庆。</p>
+  <div class="panel">
+    <div class="row">
+      <button data-act="idle">空闲</button>
+      <button data-act="running">开始干活</button>
+      <button data-act="waiting">等你确认</button>
+      <button data-act="error">出错</button>
+      <button data-act="done">干完了（触发庆祝）</button>
+    </div>
+    <div class="now" id="now">当前：空闲</div>
+  </div>
+</div>
+<div class="composer">（这里是输入框的位置）</div>
+
+<div id="host"></div>
+<script>
+  // ---- 假宿主：ModuleLoader + Cordis ctx + slots ----
+  const registry = {}
+  window.__ModuleLoader__ = {
+    load ({ id, factory }) {
+      const exports = factory((spec) => {
+        if (spec === 'react') return window.React
+        throw new Error('preview: unexpected require ' + spec)
+      })
+      const ctx = {
+        effect (fn) { fn() },
+        slots: {
+          inject (_name, thunk) { thunk() },
+          register (meta, Comp) { registry[meta.name] = Comp },
+        },
+      }
+      exports.apply(ctx)
+      window.__previewPlugin = { id, exports }
+    },
+  }
+
+  // ---- 假会话：状态 store ----
+  let snapshot = { running: false, promptError: null, lastAgentError: null }
+  let pending = false
+  const listeners = new Set()
+  const set = (s, p) => { snapshot = s; pending = p; listeners.forEach((l) => l()) }
+  const subscribe = (l) => { listeners.add(l); return () => listeners.delete(l) }
+  function useSession (selector) {
+    return React.useSyncExternalStore(subscribe, () => selector(snapshot))
+  }
+  function useSessionStatus (selector) {
+    return React.useSyncExternalStore(subscribe, () => selector(new Map([['s1', pending ? { pendingInteraction: {} } : {}]])))
+  }
+</script>
+<script src="../lib/client.js"></script>
+<script>
+  const { createElement: h } = React
+  function App () {
+    return h(React.Fragment, null,
+      h(registry['shell.overlay']),
+      h(registry['conversation.composer.dock'], { sessionId: 's1', useSession, useSessionStatus }))
+  }
+  ReactDOM.createRoot(document.getElementById('host')).render(h(App))
+
+  const now = document.getElementById('now')
+  const label = { idle: '空闲', running: '运行中', waiting: '等你确认', error: '出错', done: '干完了 → 空闲（应触发庆祝）' }
+  document.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
+    const a = b.dataset.act
+    if (a === 'idle') set({ running: false, promptError: null, lastAgentError: null }, false)
+    if (a === 'running') set({ running: true, promptError: null, lastAgentError: null }, false)
+    if (a === 'waiting') set({ running: true, promptError: null, lastAgentError: null }, true)
+    if (a === 'error') set({ running: false, promptError: null, lastAgentError: 'boom' }, false)
+    if (a === 'done') {
+      set({ running: true, promptError: null, lastAgentError: null }, false)
+      setTimeout(() => set({ running: false, promptError: null, lastAgentError: null }, false), 60)
+    }
+    now.textContent = '当前：' + label[a]
+  }))
+</script>
+</body>
+</html>

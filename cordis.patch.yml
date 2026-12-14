@@ -1,0 +1,5 @@
+# dsh plugin add dsh-celebrate-buddy 时插入 profile 根的一行。
+# 宿主这一半是空的；桌宠和庆祝效果都在 lib/client.js（浏览器）里。
+- insert:
+    - id: celebrate-buddy
+      name: 'dsh-celebrate-buddy'
